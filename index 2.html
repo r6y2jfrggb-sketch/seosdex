@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seosdex</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Russo+One&display=swap&subset=cyrillic" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<style>
+:root{--bg:#0e1317;--panel:#161e25;--panel2:#1d2830;--line:#27343e;--text:#e9eef2;--mute:#8b9aa6;--amber:#f2b24a;--teal:#4fb3a9;--red:#e5604d;--r:16px}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 Manrope,system-ui,sans-serif;min-height:100vh;
+background-image:radial-gradient(900px 400px at 80% -10%,#1d3a3a55,transparent),radial-gradient(700px 400px at 0 0,#3a2a1a40,transparent)}
+a{color:inherit;text-decoration:none}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+h1,h2,h3,.brand{font-family:"Russo One",Manrope,sans-serif;font-weight:400;line-height:1.15}
+header{display:flex;align-items:center;gap:20px;padding:16px 24px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#0e1317ee;backdrop-filter:blur(8px);z-index:5}
+.brand{font-size:22px;color:var(--amber);margin-right:auto}
+nav a{color:var(--mute);padding:6px 4px;transition:color .2s}nav a:hover,nav a.on{color:var(--text)}
+nav{display:flex;gap:18px}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px}
+footer{text-align:center;padding:30px;color:var(--mute);font-size:13px}
+.hero{text-align:center;padding:44px 0 28px}
+.hero h1{font-size:clamp(40px,9vw,76px);color:var(--amber);animation:rise .7s both}
+.hero p{color:var(--mute);margin-top:10px;animation:rise .7s .1s both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.search{position:relative;max-width:640px;margin:26px auto 0;animation:rise .7s .2s both}
+.search input{width:100%;padding:18px 22px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:18px;transition:border .2s,box-shadow .2s}
+.search input:focus{outline:0;border-color:var(--amber);box-shadow:0 0 0 4px #f2b24a22}
+.results{position:absolute;left:0;right:0;top:calc(100% + 8px);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;z-index:4;box-shadow:0 20px 40px #0008}
+.results a{display:flex;align-items:center;gap:12px;padding:10px 14px}.results a:hover{background:var(--panel2)}
+.results small{margin-left:auto;color:var(--mute)}
+.results .none{padding:14px;color:var(--mute)}
+.thumb{width:40px;height:40px;border-radius:10px;overflow:hidden;flex:none;background:var(--panel2)}
+.thumb img,.card img{width:100%;height:100%;object-fit:cover;display:block}
+.cats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:30px 0 40px}
+.cat{padding:28px 24px;border-radius:var(--r);background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--amber);transition:transform .25s,background .25s}
+.cat:nth-child(2){border-left-color:var(--teal)}
+.cat:hover{transform:translateY(-4px);background:var(--panel2)}
+.cat h2{font-size:26px}.cat span{color:var(--mute)}
+h2.sec{font-size:22px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .25s,border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--amber)}
+.card .im{aspect-ratio:1;background:var(--panel2)}
+.card b{display:block;padding:12px 14px;font-weight:600}
+.ph{width:100%;height:100%;display:grid;place-items:center;font:400 44px "Russo One";color:var(--line);background:linear-gradient(135deg,var(--panel2),var(--panel))}
+.empty{color:var(--mute);padding:40px 0;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+.back{color:var(--mute);display:inline-block;margin-bottom:16px}.back:hover{color:var(--text)}
+.detail{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px;align-items:start;animation:rise .4s both}
+.dimg{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);aspect-ratio:1;background:var(--panel2)}
+.dimg img{width:100%;height:100%;object-fit:cover}
+.tag{color:var(--teal);font-weight:600;font-size:14px}
+.detail h1{font-size:clamp(30px,5vw,46px);margin:4px 0 12px}
+.lead{font-size:18px;color:#c6d0d8}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:20px 0}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stats b{display:block;color:var(--amber);font-size:20px}.stats span{color:var(--mute);font-size:13px}
+.blk{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.blk h3{font-size:17px;margin-bottom:6px;color:var(--amber)}.blk p,.lead{white-space:pre-line}
+.btn{border:0;border-radius:12px;padding:10px 18px;background:var(--panel2);cursor:pointer;font-weight:600;transition:filter .2s,transform .1s}
+.btn:hover{filter:brightness(1.2)}.btn:active{transform:scale(.97)}
+.btn.main{background:var(--amber);color:#201808}.btn.bad{background:var(--red);color:#fff}.btn.sm{padding:6px 12px;font-size:14px}
+.tabs,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:18px}
+.tabs .btn.on{background:var(--teal);color:#06201d}
+.row{display:flex;align-items:center;gap:12px;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.row .nm{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:760px}
+label{display:block;margin:14px 0 4px;color:var(--mute);font-size:14px}
+.panel input,.panel textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.panel textarea{min-height:90px;resize:vertical}
+.statrow{display:flex;gap:8px;margin-bottom:8px}
+.pimg{display:flex;gap:14px;align-items:center}.pimg .thumb{width:90px;height:90px}
+.overlay{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:20;animation:fade .2s both;overflow:auto}
+@keyframes fade{from{opacity:0}}
+.modal{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:22px;max-width:980px;width:100%;max-height:92vh;overflow:auto}
+.modal.small{max-width:420px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--amber);padding:10px 18px;border-radius:999px;z-index:30;animation:rise .3s both}
+@media(max-width:720px){header{flex-wrap:wrap;gap:8px 16px}nav{order:3;width:100%;justify-content:space-between}.detail{grid-template-columns:1fr}.cats{grid-template-columns:1fr}header{padding:12px 16px}.grid{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#/" id="brand"></a><nav><a href="#/" data-n="">Главная</a><a href="#/dino" data-n="dino">Динозавры</a><a href="#/item" data-n="item">Предметы</a></nav></header>
+<main id="app"></main>
+<footer>Seosdex</footer>
+
+<script>
+/* ===== НАСТРОЙКИ: впишите данные из Supabase (Project Settings → API) ===== */
+const CFG = { url: "https://shmemfpafhkoqhunouza.supabase.co", key: "sb_publishable_4agOOeZI5DfmtUf9BkzmuQ_pwlB3hgW", name: "Seosdex" };
+/* ========================================================================= */
+
+const KIND = { dino: { t: "Динозавры", s: "Динозавр" }, item: { t: "Предметы", s: "Предмет" } };
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sb = CFG.url ? supabase.createClient(CFG.url, CFG.key) : null;
+let all = [], user = null, aKind = "dino", draft = null, pending = null;
+
+$("#brand").textContent = CFG.name; document.title = CFG.name;
+
+function toast(t) { const e = document.createElement("div"); e.className = "toast"; e.textContent = t; document.body.append(e); setTimeout(() => e.remove(), 2600); }
+function modal(html, small) { const o = document.createElement("div"); o.className = "overlay"; o.innerHTML = `<div class="modal ${small ? "small" : ""}">${html}</div>`; o.onclick = e => { if (e.target === o) o.remove(); }; document.body.append(o); return o; }
+function confirmBox(text) {
+  return new Promise(res => {
+    const o = modal(`<p style="margin-bottom:18px">${esc(text)}</p><div class="bar" style="margin:0"><button class="btn bad" id="y">Удалить</button><button class="btn" id="n">Отмена</button></div>`, true);
+    o.querySelector("#y").onclick = () => { o.remove(); res(true); }; o.querySelector("#n").onclick = () => { o.remove(); res(false); };
+  });
+}
+const check = r => { if (r.error) throw r.error; return r; };
+
+async function load() {
+  const r = await sb.from("entries").select("*").order("position").order("created_at");
+  all = check(r).data || [];
+}
+const ofKind = k => all.filter(e => e.kind === k);
+const img = e => e.image_url ? `<img src="${esc(e.image_url)}" alt="${esc(e.name)}" loading="lazy">` : `<div class="ph">${esc((e.name || "?")[0])}</div>`;
+const card = e => `<a class="card" href="#/view/${e.id}"><div class="im">${img(e)}</div><b>${esc(e.name)}</b></a>`;
+
+function home() {
+  const recent = [...all].sort((a, b) => b.created_at.localeCompare(a.created_at)).slice(0, 6);
+  $("#app").innerHTML = `<section class="hero"><h1>${esc(CFG.name)}</h1><p>Справочник по динозаврам и предметам</p>
+  <div class="search"><input id="q" type="search" placeholder="Найти динозавра или предмет" autocomplete="off"><div class="results" id="res" hidden></div></div></section>
+  <div class="cats"><a class="cat" href="#/dino"><h2>Динозавры</h2><span>${ofKind("dino").length} в каталоге</span></a><a class="cat" href="#/item"><h2>Предметы</h2><span>${ofKind("item").length} в каталоге</span></a></div>
+  <h2 class="sec">Недавно добавлено</h2>${recent.length ? `<div class="grid">${recent.map(card).join("")}</div>` : `<div class="empty">Пока пусто. Добавьте первую запись в админ-панели.</div>`}`;
+  const q = $("#q"), box = $("#res");
+  q.oninput = () => {
+    const t = q.value.trim().toLowerCase(); if (!t) { box.hidden = true; return; }
+    const m = all.filter(e => e.name.toLowerCase().includes(t)).slice(0, 8);
+    box.hidden = false;
+    box.innerHTML = m.length ? m.map(e => `<a href="#/view/${e.id}"><span class="thumb">${img(e)}</span>${esc(e.name)}<small>${KIND[e.kind].s}</small></a>`).join("") : `<div class="none">Ничего не найдено</div>`;
+  };
+}
+
+function list(k) {
+  const a = ofKind(k);
+  $("#app").innerHTML = `<h2 class="sec" style="font-size:32px">${KIND[k].t}</h2>${a.length ? `<div class="grid">${a.map(card).join("")}</div>` : `<div class="empty">В этом разделе пока ничего нет.</div>`}`;
+}
+
+function detail(e) {
+  const L = e.kind === "dino" ? [["eats", "Что кушает"], ["features", "Особенности"], ["extra", "Дополнительная информация"]] : [["uses", "Для чего нужен"], ["features", "Особенности"], ["extra", "Дополнительная информация"]];
+  const st = (e.stats || []).filter(s => s.label || s.value);
+  return `<article class="detail"><div class="dimg">${img(e)}</div><div><span class="tag">${KIND[e.kind].s}</span><h1>${esc(e.name)}</h1>
+  ${e.summary ? `<p class="lead">${esc(e.summary)}</p>` : ""}
+  ${st.length ? `<div class="stats">${st.map(s => `<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join("")}</div>` : ""}
+  ${L.map(([k, t]) => e[k] ? `<section class="blk"><h3>${t}</h3><p>${esc(e[k])}</p></section>` : "").join("")}</div></article>`;
+}
+function view(id) {
+  const e = all.find(x => x.id === id);
+  if (!e) { $("#app").innerHTML = `<div class="empty">Запись не найдена.</div>`; return; }
+  document.title = e.name + " — " + CFG.name;
+  $("#app").innerHTML = `<a class="back" href="#/${e.kind}">← ${KIND[e.kind].t}</a>${detail(e)}`;
+}
+
+/* ---------- Админ-панель ---------- */
+function login() {
+  $("#app").innerHTML = `<div class="panel"><h2 class="sec">Вход в админ-панель</h2><form id="lf"><label>Электронная почта</label><input name="e" type="email" required><label>Пароль</label><input name="p" type="password" required><div class="bar" style="margin:18px 0 0"><button class="btn main">Войти</button></div></form></div>`;
+  $("#lf").onsubmit = async ev => {
+    ev.preventDefault(); const f = ev.target;
+    const r = await sb.auth.signInWithPassword({ email: f.e.value, password: f.p.value });
+    if (r.error) return toast("Неверная почта или пароль");
+    user = r.data.user; route();
+  };
+}
+function admin() {
+  if (!user) return login();
+  const a = ofKind(aKind);
+  $("#app").innerHTML = `<div class="bar"><h2 class="sec" style="margin:0;margin-right:auto">Админ-панель</h2><button class="btn sm" id="out">Выйти</button></div>
+  <div class="tabs"><button class="btn ${aKind === "dino" ? "on" : ""}" data-k="dino">Динозавры</button><button class="btn ${aKind === "item" ? "on" : ""}" data-k="item">Предметы</button><button class="btn main" id="add" style="margin-left:auto">+ Добавить</button></div>
+  ${a.length ? a.map((e, i) => `<div class="row"><span class="thumb">${img(e)}</span><span class="nm">${esc(e.name)}</span>
+  <button class="btn sm" data-up="${i}" ${i === 0 ? "disabled" : ""} title="Выше">↑</button><button class="btn sm" data-dn="${i}" ${i === a.length - 1 ? "disabled" : ""} title="Ниже">↓</button>
+  <button class="btn sm" data-ed="${e.id}">Изменить</button><button class="btn sm bad" data-del="${e.id}">Удалить</button></div>`).join("") : `<div class="empty">Здесь пока пусто. Нажмите «Добавить».</div>`}`;
+  $("#out").onclick = async () => { await sb.auth.signOut(); user = null; location.hash = "#/"; };
+  $("#add").onclick = () => form({ kind: aKind, stats: [] });
+  document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { aKind = b.dataset.k; admin(); });
+  document.querySelectorAll("[data-ed]").forEach(b => b.onclick = () => form(structuredClone(all.find(e => e.id === b.dataset.ed))));
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => del(b.dataset.del));
+  document.querySelectorAll("[data-up]").forEach(b => b.onclick = () => move(+b.dataset.up, -1));
+  document.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => move(+b.dataset.dn, 1));
+}
+async function move(i, d) {
+  const a = ofKind(aKind); [a[i], a[i + d]] = [a[i + d], a[i]];
+  try { for (let n = 0; n < a.length; n++) if (a[n].position !== n) check(await sb.from("entries").update({ position: n }).eq("id", a[n].id)); await load(); admin(); } catch (e) { toast("Не удалось изменить порядок"); }
+}
+async function del(id) {
+  const e = all.find(x => x.id === id);
+  if (!await confirmBox(`Удалить «${e.name}»? Это действие нельзя отменить.`)) return;
+  try {
+    check(await sb.from("entries").delete().eq("id", id));
+    const p = (e.image_url || "").split("/images/")[1]; if (p) await sb.storage.from("images").remove([p]);
+    await load(); admin(); toast("Удалено");
+  } catch (er) { toast("Не удалось удалить"); }
+}
+
+const statRow = (s = {}) => `<div class="statrow"><input placeholder="Название (например, Здоровье)" value="${esc(s.label)}"><input placeholder="Значение" value="${esc(s.value)}"><button type="button" class="btn sm bad" onclick="this.parentNode.remove()">✕</button></div>`;
+function form(d) {
+  draft = d; pending = null; const dino = d.kind === "dino";
+  const ta = (n, t) => `<label>${t}</label><textarea name="${n}">${esc(d[n])}</textarea>`;
+  $("#app").innerHTML = `<a class="back" href="#/admin" id="cancelTop">← Назад к списку</a><form class="panel" id="f"><h2 class="sec">${d.id ? "Редактирование" : "Новая запись"}: ${KIND[d.kind].s.toLowerCase()}</h2>
+  <label>Название *</label><input name="name" value="${esc(d.name)}">
+  <label>Изображение</label><div class="pimg"><span class="thumb" id="pv">${img(d)}</span><div><input type="file" id="file" accept="image/*" style="padding:6px"><button type="button" class="btn sm" id="rmimg" style="margin-top:6px">Убрать изображение</button></div></div>
+  ${ta("summary", "Краткое описание")}
+  ${dino ? `<label>Характеристики</label><div id="stats">${(d.stats || []).map(statRow).join("")}</div><button type="button" class="btn sm" id="addstat">+ Добавить характеристику</button>${ta("eats", "Что кушает")}` : ta("uses", "Для чего нужен")}
+  ${ta("features", "Особенности")}${ta("extra", "Дополнительная информация")}
+  <div class="bar" style="margin:22px 0 0"><button type="button" class="btn" id="prev">Предпросмотр</button><button class="btn main" id="save">Сохранить</button><button type="button" class="btn" id="cancel">Отмена</button></div></form>`;
+  const f = $("#f");
+  $("#file").onchange = e => { pending = e.target.files[0] || null; if (pending) $("#pv").innerHTML = `<img src="${URL.createObjectURL(pending)}">`; };
+  $("#rmimg").onclick = () => { pending = null; draft.image_url = null; $("#file").value = ""; $("#pv").innerHTML = img({ name: f.name.value }); };
+  if (dino) $("#addstat").onclick = () => $("#stats").insertAdjacentHTML("beforeend", statRow());
+  $("#cancel").onclick = () => admin();
+  $("#prev").onclick = () => { const p = collect(); if (pending) p.image_url = URL.createObjectURL(pending); const o = modal(`<button class="btn sm" id="x" style="margin-bottom:14px">Закрыть предпросмотр</button>${detail({ ...p, name: p.name || "Без названия" })}`); o.querySelector("#x").onclick = () => o.remove(); };
+  f.onsubmit = ev => { ev.preventDefault(); save(); };
+}
+function collect() {
+  const f = $("#f"), v = n => (f.elements[n]?.value.trim()) || null;
+  const stats = [...f.querySelectorAll(".statrow")].map(r => { const i = r.querySelectorAll("input"); return { label: i[0].value.trim(), value: i[1].value.trim() }; }).filter(s => s.label || s.value);
+  return { kind: draft.kind, name: v("name"), summary: v("summary"), eats: v("eats"), uses: v("uses"), features: v("features"), extra: v("extra"), stats, image_url: draft.image_url || null };
+}
+async function save() {
+  const d = collect(); if (!d.name) return toast("Укажите название");
+  const btn = $("#save"); btn.disabled = true; btn.textContent = "Сохранение…";
+  try {
+    if (pending) {
+      const path = `${crypto.randomUUID()}.${(pending.name.split(".").pop() || "jpg").toLowerCase()}`;
+      check(await sb.storage.from("images").upload(path, pending));
+      d.image_url = sb.storage.from("images").getPublicUrl(path).data.publicUrl;
+    }
+    if (draft.id) check(await sb.from("entries").update(d).eq("id", draft.id));
+    else { d.position = all.length ? Math.max(...all.map(x => x.position)) + 1 : 0; check(await sb.from("entries").insert(d)); }
+    await load(); toast("Сохранено"); admin();
+  } catch (e) { toast("Ошибка сохранения: " + (e.message || "")); btn.disabled = false; btn.textContent = "Сохранить"; }
+}
+
+/* ---------- Маршруты ---------- */
+function route() {
+  const [, p, id] = (location.hash || "#/").slice(1).split("/");
+  document.title = CFG.name; window.scrollTo(0, 0);
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.n === p));
+  if (p === "admin") admin();
+  else if (p === "dino" || p === "item") list(p);
+  else if (p === "view") view(id);
+  else home();
+}
+window.onhashchange = route;
+(async function start() {
+  if (!sb) { $("#app").innerHTML = `<div class="panel"><h2 class="sec">Осталось подключить Supabase</h2><p>Откройте файл index.html и впишите адрес проекта и ключ в блок «НАСТРОЙКИ» вверху скрипта.</p></div>`; return; }
+  try { user = (await sb.auth.getSession()).data.session?.user || null; await load(); route(); }
+  catch (e) { $("#app").innerHTML = `<div class="empty">Не удалось загрузить данные. Проверьте настройки Supabase и что SQL-скрипт выполнен.</div>`; }
+})();
+</script>
+</body>
+</html>
